@@ -1,0 +1,136 @@
+:root {
+  font-family: "Manrope", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #12324a;
+  background: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.widget-root {
+  display: grid;
+  gap: 18px;
+}
+
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.widget-card {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.widget-card h3,
+.widget-card h4 {
+  margin: 0;
+}
+
+.widget-card p {
+  margin: 8px 0 0;
+}
+
+.widget-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.widget-head small {
+  color: #6c7f8f;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+}
+
+.widget-number {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-top: 12px;
+}
+
+.trend-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  min-height: 180px;
+}
+
+.trend-bar {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.trend-bar__shape {
+  width: 100%;
+  border-radius: 999px 999px 16px 16px;
+  background: linear-gradient(180deg, #124b6c 0%, #e66a4a 100%);
+  min-height: 12px;
+}
+
+.trend-bar small,
+.legend-row small {
+  color: #6c7f8f;
+}
+
+.distribution-list {
+  display: grid;
+  gap: 12px;
+}
+
+.distribution-item {
+  display: grid;
+  gap: 8px;
+}
+
+.distribution-item__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.distribution-item__track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(18, 75, 108, 0.1);
+  overflow: hidden;
+}
+
+.distribution-item__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #124b6c 0%, #e66a4a 100%);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .widget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .widget-grid,
+  .trend-chart {
+    grid-template-columns: 1fr;
+  }
+}
