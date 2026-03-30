@@ -3,6 +3,9 @@ from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+WEBAPP_DIR = BASE_DIR / "webapp"
+WEBAPP_TEMPLATES_DIR = WEBAPP_DIR / "templates"
+WEBAPP_STATIC_DIR = WEBAPP_DIR / "static"
 
 
 SECRET_KEY = "dev-only-prd-todo-secret-key"
@@ -41,7 +44,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [WEBAPP_TEMPLATES_DIR],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -70,6 +73,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [WEBAPP_STATIC_DIR]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CORS_ALLOW_ALL_ORIGINS = True
 

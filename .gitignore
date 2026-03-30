@@ -1,6 +1,9 @@
 .npm-cache/
 .pip-cache/
+.cache/
+.runtime/
 .tmp/
+release/
 
 backend/.deps/
 backend/.vendor/
