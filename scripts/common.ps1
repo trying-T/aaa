@@ -41,7 +41,7 @@ function Invoke-FileDownload {
         Invoke-WebRequest -Uri $Url -OutFile $Destination -UseBasicParsing
         return
     } catch {
-        Write-Host "Invoke-WebRequest 下载失败，尝试 WebClient..."
+        Write-Host "Invoke-WebRequest failed, trying WebClient..."
     }
 
     try {
@@ -50,7 +50,7 @@ function Invoke-FileDownload {
         $client.Dispose()
         return
     } catch {
-        Write-Host "WebClient 下载失败，尝试 BITS..."
+        Write-Host "WebClient failed, trying BITS..."
     }
 
     Start-BitsTransfer -Source $Url -Destination $Destination
@@ -64,7 +64,7 @@ function Ensure-PortablePython {
     $archivePath = Join-Path $script:CacheRoot "python-embed.zip"
     $getPipPath = Join-Path $script:CacheRoot "get-pip.py"
 
-    Write-Host "== 下载便携版 Python =="
+    Write-Host "== Download portable Python =="
     Invoke-FileDownload -Url $script:PythonUrl -Destination $archivePath
 
     if (Test-Path -LiteralPath $script:PythonDir) {
@@ -78,7 +78,7 @@ function Ensure-PortablePython {
 
     $pthFile = Get-ChildItem -LiteralPath $script:PythonDir -Filter "python*._pth" | Select-Object -First 1
     if (-not $pthFile) {
-        throw "未找到 Python embeddable 的 ._pth 配置文件。"
+        throw "Could not find Python embeddable ._pth file."
     }
 
     $pthContent = Get-Content -LiteralPath $pthFile.FullName
@@ -90,7 +90,7 @@ function Ensure-PortablePython {
     }
     Set-Content -LiteralPath $pthFile.FullName -Value $pthContent -Encoding ASCII
 
-    Write-Host "== 安装 pip =="
+    Write-Host "== Install pip =="
     Invoke-FileDownload -Url $script:GetPipUrl -Destination $getPipPath
     & $script:PythonExe $getPipPath --no-warn-script-location
 }
@@ -103,7 +103,7 @@ function Ensure-PortableNode {
     $archivePath = Join-Path $script:CacheRoot "node.zip"
     $extractPath = Join-Path $script:CacheRoot "node-extract"
 
-    Write-Host "== 下载便携版 Node.js =="
+    Write-Host "== Download portable Node.js =="
     Invoke-FileDownload -Url $script:NodeUrl -Destination $archivePath
 
     if (Test-Path -LiteralPath $extractPath) {
@@ -117,8 +117,9 @@ function Ensure-PortableNode {
     Expand-Archive -Path $archivePath -DestinationPath $extractPath -Force
     $nodeFolder = Get-ChildItem -LiteralPath $extractPath -Directory | Select-Object -First 1
     if (-not $nodeFolder) {
-        throw "未找到 Node.js 解压目录。"
+        throw "Could not find extracted Node.js directory."
     }
+
     Move-Item -LiteralPath $nodeFolder.FullName -Destination $script:NodeDir
     Remove-Item -LiteralPath $extractPath -Recurse -Force
 }
@@ -127,7 +128,7 @@ function Install-PythonDependencies {
     Ensure-Directory $script:PipCacheDir
     $env:PIP_CACHE_DIR = $script:PipCacheDir
 
-    Write-Host "== 安装 Python 依赖 =="
+    Write-Host "== Install Python dependencies =="
     & $script:PythonExe -m pip install --disable-pip-version-check --no-warn-script-location -r (Join-Path $script:ProjectRoot "requirements.txt")
 }
 
@@ -135,7 +136,7 @@ function Install-FrontendDependencies {
     Ensure-Directory $script:NpmCacheDir
     $env:npm_config_cache = $script:NpmCacheDir
 
-    Write-Host "== 安装前端依赖 =="
+    Write-Host "== Install frontend dependencies =="
     Push-Location (Join-Path $script:ProjectRoot "frontend")
     try {
         & $script:NpmCmd install
@@ -148,7 +149,7 @@ function Build-Frontend {
     Ensure-Directory $script:NpmCacheDir
     $env:npm_config_cache = $script:NpmCacheDir
 
-    Write-Host "== 构建前端页面 =="
+    Write-Host "== Build frontend =="
     Push-Location (Join-Path $script:ProjectRoot "frontend")
     try {
         & $script:NpmCmd run build
@@ -162,7 +163,11 @@ function Sync-FrontendToDjango {
     $staticDir = Join-Path $script:ProjectRoot "backend\\webapp\\static"
     $distDir = Join-Path $script:ProjectRoot "frontend\\dist"
 
-    Write-Host "== 同步前端产物到 Django =="
+    if (-not (Test-Path -LiteralPath $distDir)) {
+        throw "Frontend build output not found. Expected frontend\\dist."
+    }
+
+    Write-Host "== Sync frontend output to Django =="
     if (Test-Path -LiteralPath $templateDir) {
         Remove-Item -LiteralPath $templateDir -Recurse -Force
     }
@@ -180,7 +185,7 @@ function Sync-FrontendToDjango {
 }
 
 function Migrate-Database {
-    Write-Host "== 初始化数据库 =="
+    Write-Host "== Run database migrations =="
     Push-Location $script:ProjectRoot
     try {
         & $script:PythonExe "backend\\manage.py" migrate --noinput

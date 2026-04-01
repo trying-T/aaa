@@ -12,4 +12,4 @@ Sync-FrontendToDjango
 Migrate-Database
 
 Write-Host ""
-Write-Host "环境安装完成。之后可以直接双击 run_app.bat 启动系统。"
+Write-Host "Environment setup complete. You can now double-click run_app.bat to start."

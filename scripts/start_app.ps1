@@ -1,11 +1,12 @@
 . "$PSScriptRoot\\common.ps1"
 
 if (-not (Test-Path -LiteralPath $script:PythonExe)) {
-    throw "未找到本地 Python 运行环境，请先双击 setup_and_run.bat。"
+    throw "Local Python runtime was not found. Please run setup_and_run.bat first."
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $script:ProjectRoot "backend\\webapp\\templates\\index.html"))) {
-    throw "未找到前端构建产物，请先双击 setup_and_run.bat。"
+$templatePath = Join-Path $script:ProjectRoot "backend\\webapp\\templates\\index.html"
+if (-not (Test-Path -LiteralPath $templatePath)) {
+    throw "Frontend build output was not found. Please run setup_and_run.bat first."
 }
 
 Migrate-Database
