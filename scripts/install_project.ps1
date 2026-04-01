@@ -7,6 +7,7 @@ Ensure-PortablePython
 Ensure-PortableNode
 Install-PythonDependencies
 Install-FrontendDependencies
+Install-ReactWidgetsDependencies
 Build-Frontend
 Sync-FrontendToDjango
 Migrate-Database

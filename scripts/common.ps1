@@ -35,7 +35,8 @@ function Invoke-FileDownload {
     )
 
     Ensure-Directory (Split-Path -Parent $Destination)
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    [Net.ServicePointManager]::SecurityProtocol = `
+        ([Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13)
 
     try {
         Invoke-WebRequest -Uri $Url -OutFile $Destination -UseBasicParsing
@@ -51,6 +52,15 @@ function Invoke-FileDownload {
         return
     } catch {
         Write-Host "WebClient failed, trying BITS..."
+    }
+
+    $curlExe = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($curlExe) {
+        Write-Host "Trying curl.exe..."
+        & $curlExe.Source -L --retry 3 --retry-delay 2 -o $Destination $Url
+        if (Test-Path -LiteralPath $Destination) {
+            return
+        }
     }
 
     Start-BitsTransfer -Source $Url -Destination $Destination
@@ -130,6 +140,9 @@ function Install-PythonDependencies {
 
     Write-Host "== Install Python dependencies =="
     & $script:PythonExe -m pip install --disable-pip-version-check --no-warn-script-location -r (Join-Path $script:ProjectRoot "requirements.txt")
+    if ($LASTEXITCODE -ne 0) {
+        throw "Python dependency install failed."
+    }
 }
 
 function Install-FrontendDependencies {
@@ -140,6 +153,25 @@ function Install-FrontendDependencies {
     Push-Location (Join-Path $script:ProjectRoot "frontend")
     try {
         & $script:NpmCmd install
+        if ($LASTEXITCODE -ne 0) {
+            throw "Frontend dependency install failed."
+        }
+    } finally {
+        Pop-Location
+    }
+}
+
+function Install-ReactWidgetsDependencies {
+    Ensure-Directory $script:NpmCacheDir
+    $env:npm_config_cache = $script:NpmCacheDir
+
+    Write-Host "== Install react-widgets dependencies =="
+    Push-Location (Join-Path $script:ProjectRoot "react-widgets")
+    try {
+        & $script:NpmCmd install
+        if ($LASTEXITCODE -ne 0) {
+            throw "React-widgets dependency install failed."
+        }
     } finally {
         Pop-Location
     }
@@ -153,6 +185,9 @@ function Build-Frontend {
     Push-Location (Join-Path $script:ProjectRoot "frontend")
     try {
         & $script:NpmCmd run build
+        if ($LASTEXITCODE -ne 0) {
+            throw "Frontend build failed."
+        }
     } finally {
         Pop-Location
     }
@@ -186,19 +221,27 @@ function Sync-FrontendToDjango {
 
 function Migrate-Database {
     Write-Host "== Run database migrations =="
-    Push-Location $script:ProjectRoot
+    $backendRoot = Join-Path $script:ProjectRoot "backend"
+    Push-Location $backendRoot
     try {
-        & $script:PythonExe "backend\\manage.py" migrate --noinput
+        & $script:PythonExe "manage.py" migrate --noinput
+        if ($LASTEXITCODE -ne 0) {
+            throw "Database migration failed."
+        }
     } finally {
         Pop-Location
     }
 }
 
 function Start-ApplicationServer {
-    Push-Location $script:ProjectRoot
+    $backendRoot = Join-Path $script:ProjectRoot "backend"
+    Push-Location $backendRoot
     try {
         Start-Process "http://127.0.0.1:8000"
-        & $script:PythonExe "backend\\manage.py" runserver 127.0.0.1:8000
+        & $script:PythonExe "manage.py" runserver 127.0.0.1:8000
+        if ($LASTEXITCODE -ne 0) {
+            throw "Application server failed to start."
+        }
     } finally {
         Pop-Location
     }
