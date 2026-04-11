@@ -1,16 +1,30 @@
-# React + Vite
+# React Widgets 模块说明
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+本目录用于维护嵌入主系统的 React 统计组件。
 
-Currently, two official plugins are available:
+当前主要用于提供：
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 任务完成趋势图
+- 分类分布图
+- 汇总卡片
+- 仪表盘统计面板
 
-## React Compiler
+## 常用命令
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+安装依赖：
 
-## Expanding the ESLint configuration
+```powershell
+npm install
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+启动开发模式：
+
+```powershell
+npm run dev
+```
+
+## 说明
+
+- 该模块主要作为统计组件开发区使用
+- 最终展示效果会被集成到主前端仪表盘中
+- 如果只想正常使用整个系统，不需要单独启动这个目录
