@@ -23,6 +23,7 @@ from config.views import spa_entry
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("apps.users.urls")),
+    path("api/assistant/", include("apps.assistant.urls")),
     path("api/categories/", include("apps.categories.urls")),
     path("api/todos/", include("apps.todos.urls")),
     path("api/statistics/", include("apps.statistics_api.urls")),

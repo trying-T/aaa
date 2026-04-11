@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -6,6 +7,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 WEBAPP_DIR = BASE_DIR / "webapp"
 WEBAPP_TEMPLATES_DIR = WEBAPP_DIR / "templates"
 WEBAPP_STATIC_DIR = WEBAPP_DIR / "static"
+ENV_FILE = BASE_DIR / ".env"
+
+
+def load_env_file(path):
+    if not path.exists():
+        return
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        content = line.strip()
+        if not content or content.startswith("#") or "=" not in content:
+            continue
+
+        key, value = content.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+load_env_file(ENV_FILE)
 
 
 SECRET_KEY = "dev-only-prd-todo-secret-key"
@@ -26,6 +44,7 @@ INSTALLED_APPS = [
     "apps.categories.apps.CategoriesConfig",
     "apps.todos.apps.TodosConfig",
     "apps.statistics_api.apps.StatisticsApiConfig",
+    "apps.assistant.apps.AssistantConfig",
 ]
 
 MIDDLEWARE = [
@@ -91,3 +110,8 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+SILICONFLOW_API_KEY = os.getenv("SILICONFLOW_API_KEY", "")
+SILICONFLOW_BASE_URL = os.getenv("SILICONFLOW_BASE_URL", "https://api.siliconflow.cn/v1")
+SILICONFLOW_MODEL = os.getenv("SILICONFLOW_MODEL", "Qwen/Qwen3-8B")
+SILICONFLOW_TIMEOUT = int(os.getenv("SILICONFLOW_TIMEOUT", "60"))

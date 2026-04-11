@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router"
 
+import AppShell from "@/components/layout/AppShell.vue"
 import { useAuthStore } from "@/stores/auth"
+import AIAssistant from "@/views/AIAssistant.vue"
 import CategoryManage from "@/views/CategoryManage.vue"
 import Dashboard from "@/views/Dashboard.vue"
 import Login from "@/views/Login.vue"
@@ -8,7 +10,6 @@ import Register from "@/views/Register.vue"
 import TodoDetail from "@/views/TodoDetail.vue"
 import TodoForm from "@/views/TodoForm.vue"
 import TodoList from "@/views/TodoList.vue"
-import AppShell from "@/components/layout/AppShell.vue"
 
 
 const router = createRouter({
@@ -22,6 +23,7 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         { path: "", redirect: "/dashboard" },
+        { path: "assistant", name: "assistant", component: AIAssistant },
         { path: "dashboard", name: "dashboard", component: Dashboard },
         { path: "todos", name: "todos", component: TodoList, meta: { title: "全部任务" } },
         {

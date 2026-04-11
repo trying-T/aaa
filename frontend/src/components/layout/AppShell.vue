@@ -5,7 +5,7 @@
         <div class="eyebrow">Task Atelier</div>
         <h1 class="brand-title">个人待办事项管理系统</h1>
         <p class="muted brand-copy">
-          用一个更清晰的仪表盘，把今天、这周和接下来都安排明白。
+          用更清晰的视图把今天、这周和接下来要做的事安排明白，也让 AI 直接读懂你的待办节奏。
         </p>
       </div>
 
@@ -29,6 +29,7 @@
           <h2 class="topbar-title">{{ todayText }}</h2>
         </div>
         <div class="action-row">
+          <RouterLink class="pill-button secondary" to="/assistant">AI 助手</RouterLink>
           <RouterLink class="pill-button secondary" to="/todos">任务列表</RouterLink>
           <RouterLink class="pill-button primary" to="/todos/new">新增任务</RouterLink>
         </div>
@@ -54,11 +55,12 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 const navItems = [
+  { to: "/assistant", label: "AI 助手", caption: "总结、问答与代办操作" },
   { to: "/dashboard", label: "仪表盘", caption: "统计总览与节奏提醒" },
-  { to: "/todos", label: "全部任务", caption: "搜索、筛选、排序" },
+  { to: "/todos", label: "全部任务", caption: "搜索、筛选与排序" },
   { to: "/todos/completed", label: "已完成", caption: "回顾完成记录" },
   { to: "/todos/overdue", label: "逾期任务", caption: "优先处理风险项" },
-  { to: "/categories", label: "分类管理", caption: "维护你的工作台结构" },
+  { to: "/categories", label: "分类管理", caption: "维护你的任务结构" },
 ]
 
 const todayText = computed(() =>
